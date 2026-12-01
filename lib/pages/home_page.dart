@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'cart_page.dart';
 
 import 'buy_page.dart';
 
@@ -17,7 +18,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       BuyPage(login: widget.login),
-      const Center(child: Text('Panier (US#4)')),
+      CartPage(login: widget.login),
       const Center(child: Text('Profil (US#5)')),
     ];
     const titles = ['Acheter', 'Panier', 'Mon profil'];
