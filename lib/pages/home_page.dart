@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'cart_page.dart';
 
 import 'buy_page.dart';
+import 'profile_page.dart';
 
 class HomePage extends StatefulWidget {
   final String login;
@@ -19,7 +20,7 @@ class _HomePageState extends State<HomePage> {
     final pages = <Widget>[
       BuyPage(login: widget.login),
       CartPage(login: widget.login),
-      const Center(child: Text('Profil (US#5)')),
+      ProfilePage(login: widget.login),
     ];
     const titles = ['Acheter', 'Panier', 'Mon profil'];
 
