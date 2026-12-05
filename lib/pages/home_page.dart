@@ -1,7 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'cart_page.dart';
 
+import '../theme.dart';
 import 'buy_page.dart';
+import 'cart_page.dart';
 import 'profile_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -22,33 +24,63 @@ class _HomePageState extends State<HomePage> {
       CartPage(login: widget.login),
       ProfilePage(login: widget.login),
     ];
-    const titles = ['Acheter', 'Panier', 'Mon profil'];
+    const titles = ['MIAGED', 'PANIER', 'PROFIL'];
 
     return Scaffold(
       appBar: AppBar(
         title: Text(titles[_index]),
-        centerTitle: true,
-        backgroundColor: Colors.teal,
-        foregroundColor: Colors.white,
         automaticallyImplyLeading: false,
       ),
       body: pages[_index],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
-        selectedItemColor: Colors.orange,
-        unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.attach_money),
-            label: 'Acheter',
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: kLine)),
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _index,
+          onTap: (i) => setState(() => _index = i),
+          backgroundColor: Colors.white,
+          elevation: 0,
+          type: BottomNavigationBarType.fixed,
+          selectedItemColor: kBlack,
+          unselectedItemColor: kGrey,
+          selectedFontSize: 11,
+          unselectedFontSize: 11,
+          selectedLabelStyle: const TextStyle(
+            letterSpacing: 1.5,
+            fontWeight: FontWeight.w600,
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_basket),
-            label: 'Panier',
-          ),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profil'),
-        ],
+          unselectedLabelStyle: const TextStyle(letterSpacing: 1.5),
+          items: [
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.storefront_outlined),
+              label: 'Acheter',
+            ),
+            BottomNavigationBarItem(
+              icon: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                stream: FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(widget.login)
+                    .collection('cart')
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  final count = snapshot.data?.docs.length ?? 0;
+                  return Badge(
+                    isLabelVisible: count > 0,
+                    backgroundColor: kBlack,
+                    label: Text('$count'),
+                    child: const Icon(Icons.shopping_bag_outlined),
+                  );
+                },
+              ),
+              label: 'Panier',
+            ),
+            const BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              label: 'Profil',
+            ),
+          ],
+        ),
       ),
     );
   }

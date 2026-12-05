@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
 import 'home_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -13,6 +14,8 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _loginCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  bool _loading = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -25,12 +28,18 @@ class _LoginPageState extends State<LoginPage> {
     final login = _loginCtrl.text.trim();
     final password = _passwordCtrl.text;
 
-    // Champs vides : on ne fait rien, l'appli reste fonctionnelle
     if (login.isEmpty || password.isEmpty) {
       debugPrint('Login ou mot de passe vide');
+      setState(
+        () => _error = 'Veuillez saisir votre login et votre mot de passe',
+      );
       return;
     }
 
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final doc = await FirebaseFirestore.instance
           .collection('users')
@@ -43,42 +52,81 @@ class _LoginPageState extends State<LoginPage> {
           context,
           MaterialPageRoute(builder: (_) => HomePage(login: login)),
         );
-      } else {
-        debugPrint('Utilisateur inconnu ou mot de passe incorrect');
+        return;
       }
+      debugPrint('Utilisateur inconnu ou mot de passe incorrect');
+      setState(() => _error = 'Login ou mot de passe incorrect');
     } catch (e) {
       debugPrint('Erreur de connexion : $e');
+      setState(() => _error = 'Connexion impossible, réessayez');
     }
+    if (mounted) setState(() => _loading = false);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('MIAGED'),
-        centerTitle: true,
-        backgroundColor: Colors.teal,
-        foregroundColor: Colors.white,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: _loginCtrl,
-              decoration: const InputDecoration(labelText: 'Login'),
+      appBar: AppBar(title: const Text('MIAGED')),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'IDENTIFIEZ-VOUS',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 3,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Connectez-vous pour accéder à la boutique.',
+                  style: TextStyle(color: kGrey, fontSize: 13),
+                ),
+                const SizedBox(height: 36),
+                TextField(
+                  controller: _loginCtrl,
+                  decoration: const InputDecoration(labelText: 'Login'),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _passwordCtrl,
+                  obscureText: true,
+                  onSubmitted: (_) => _connect(),
+                  decoration: const InputDecoration(labelText: 'Password'),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    _error!,
+                    style: const TextStyle(
+                      color: Color(0xFFB3261E),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 32),
+                ElevatedButton(
+                  onPressed: _loading ? null : _connect,
+                  child: _loading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('SE CONNECTER'),
+                ),
+              ],
             ),
-            TextField(
-              controller: _passwordCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _connect,
-              child: const Text('Se connecter'),
-            ),
-          ],
+          ),
         ),
       ),
     );

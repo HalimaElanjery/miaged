@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/ai_service.dart';
+import '../theme.dart';
 
 class AddClothingPage extends StatefulWidget {
   const AddClothingPage({super.key});
@@ -36,6 +37,10 @@ class _AddClothingPageState extends State<AddClothingPage> {
     super.dispose();
   }
 
+  void _msg(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
   Future<void> _pickImage() async {
     final picked = await ImagePicker().pickImage(
       source: ImageSource.gallery,
@@ -61,11 +66,13 @@ class _AddClothingPageState extends State<AddClothingPage> {
   }
 
   Future<void> _save() async {
-    if (_imageBytes == null || _titleCtrl.text.trim().isEmpty || _detecting) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Image et titre obligatoires')),
-      );
-      return;
+    if (_imageBytes == null) return _msg('AJOUTEZ UNE PHOTO');
+    if (_detecting) return _msg('ANALYSE DE L\'IMAGE EN COURS');
+    if (_titleCtrl.text.trim().isEmpty ||
+        _sizeCtrl.text.trim().isEmpty ||
+        _brandCtrl.text.trim().isEmpty ||
+        _priceCtrl.text.isEmpty) {
+      return _msg('REMPLISSEZ TOUS LES CHAMPS');
     }
     setState(() => _saving = true);
     try {
@@ -89,60 +96,108 @@ class _AddClothingPageState extends State<AddClothingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ajouter un vêtement'),
-        centerTitle: true,
-        backgroundColor: Colors.teal,
-        foregroundColor: Colors.white,
-      ),
+      appBar: AppBar(title: const Text('NOUVEAU VÊTEMENT')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            GestureDetector(
-              onTap: _pickImage,
-              child: Container(
-                height: 200,
-                width: double.infinity,
-                color: Colors.grey.shade200,
-                child: _imageBytes == null
-                    ? const Center(
-                        child: Text('Appuyer pour choisir une image'),
-                      )
-                    : Image.memory(_imageBytes!, fit: BoxFit.contain),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  GestureDetector(
+                    onTap: _pickImage,
+                    child: Container(
+                      height: 280,
+                      color: kSoft,
+                      child: _imageBytes == null
+                          ? const Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.add_photo_alternate_outlined,
+                                  size: 40,
+                                ),
+                                SizedBox(height: 10),
+                                Text(
+                                  'AJOUTER UNE PHOTO',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    letterSpacing: 2,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Image.memory(
+                                _imageBytes!,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _titleCtrl,
+                    decoration: const InputDecoration(labelText: 'Titre'),
+                  ),
+                  TextField(
+                    controller: _categoryCtrl,
+                    readOnly: true,
+                    decoration: InputDecoration(
+                      labelText: 'Catégorie',
+                      helperText: 'Détectée automatiquement par IA',
+                      suffixIcon: _detecting
+                          ? const Padding(
+                              padding: EdgeInsets.all(12),
+                              child: SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            )
+                          : const Icon(Icons.auto_awesome, size: 18),
+                    ),
+                  ),
+                  TextField(
+                    controller: _sizeCtrl,
+                    decoration: const InputDecoration(labelText: 'Taille'),
+                  ),
+                  TextField(
+                    controller: _brandCtrl,
+                    decoration: const InputDecoration(labelText: 'Marque'),
+                  ),
+                  TextField(
+                    controller: _priceCtrl,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: const InputDecoration(
+                      labelText: 'Prix (€)',
+                      suffixText: '€',
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  ElevatedButton(
+                    onPressed: _saving ? null : _save,
+                    child: _saving
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('VALIDER'),
+                  ),
+                ],
               ),
             ),
-            TextField(
-              controller: _titleCtrl,
-              decoration: const InputDecoration(labelText: 'Titre'),
-            ),
-            TextField(
-              controller: _categoryCtrl,
-              readOnly: true,
-              decoration: const InputDecoration(
-                labelText: 'Catégorie (automatique)',
-              ),
-            ),
-            TextField(
-              controller: _sizeCtrl,
-              decoration: const InputDecoration(labelText: 'Taille'),
-            ),
-            TextField(
-              controller: _brandCtrl,
-              decoration: const InputDecoration(labelText: 'Marque'),
-            ),
-            TextField(
-              controller: _priceCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'Prix (€)'),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _saving ? null : _save,
-              child: const Text('Valider'),
-            ),
-          ],
+          ),
         ),
       ),
     );

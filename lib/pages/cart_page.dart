@@ -1,8 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import '../widgets/clothing_image.dart';
 
 import '../models/clothing.dart';
+import '../theme.dart';
+import '../widgets/clothing_image.dart';
+import 'detail_page.dart';
+
+const double _freeShipping = 50;
 
 class CartPage extends StatelessWidget {
   final String login;
@@ -38,47 +42,181 @@ class CartPage extends StatelessWidget {
             .toList();
         final total = items.fold<double>(0, (sum, c) => sum + c.price);
 
+        if (items.isEmpty) {
+          return const Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.shopping_bag_outlined, size: 44, color: kGrey),
+                SizedBox(height: 14),
+                Text(
+                  'VOTRE PANIER EST VIDE',
+                  style: TextStyle(letterSpacing: 2, color: kGrey),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Ajoutez des articles depuis l\'onglet Acheter.',
+                  style: TextStyle(fontSize: 12, color: kGrey),
+                ),
+              ],
+            ),
+          );
+        }
+
+        final remaining = _freeShipping - total;
+
         return Column(
           children: [
+            Container(
+              width: double.infinity,
+              color: kSoft,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    remaining > 0
+                        ? 'Plus que ${remaining.toStringAsFixed(2)} € pour la livraison offerte'
+                        : 'Livraison offerte',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: (total / _freeShipping).clamp(0.0, 1.0),
+                    minHeight: 3,
+                    color: kBlack,
+                    backgroundColor: kLine,
+                  ),
+                ],
+              ),
+            ),
             Expanded(
-              child: items.isEmpty
-                  ? const Center(child: Text('Votre panier est vide'))
-                  : ListView.builder(
-                      itemCount: items.length,
-                      itemBuilder: (context, i) {
-                        final c = items[i];
-                        return ListTile(
-                         leading: SizedBox(
-                            width: 60,
-                            height: 60,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: items.length,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (context, i) {
+                  final c = items[i];
+                  return InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => DetailPage(login: login, clothing: c),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 80,
+                            height: 100,
+                            color: kSoft,
+                            padding: const EdgeInsets.all(6),
                             child: ClothingImage(
                               clothing: c,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                             ),
                           ),
-                          title: Text(c.title),
-                          subtitle: Text(
-                            'Taille : ${c.size} • ${c.price.toStringAsFixed(2)} €',
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  c.brand.toUpperCase(),
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    letterSpacing: 1.5,
+                                    color: kGrey,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  c.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Taille ${c.size}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: kGrey,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  '${c.price.toStringAsFixed(2)} €',
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ],
+                            ),
                           ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.close, color: Colors.red),
+                          IconButton(
+                            tooltip: 'Retirer',
+                            icon: const Icon(Icons.close, size: 20),
                             onPressed: () => _remove(c.id),
                           ),
-                        );
-                      },
+                        ],
+                      ),
                     ),
+                  );
+                },
+              ),
             ),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              color: Colors.teal.shade50,
-              child: Text(
-                'Total : ${total.toStringAsFixed(2)} €',
-                textAlign: TextAlign.right,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+              padding: const EdgeInsets.all(20),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: kLine)),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'ARTICLES',
+                        style: TextStyle(
+                          fontSize: 11,
+                          letterSpacing: 1.5,
+                          color: kGrey,
+                        ),
+                      ),
+                      Text(
+                        '${items.length}',
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'TOTAL',
+                        style: TextStyle(
+                          fontSize: 13,
+                          letterSpacing: 2,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        '${total.toStringAsFixed(2)} €',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
