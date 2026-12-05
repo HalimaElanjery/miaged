@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../widgets/clothing_image.dart';
 
 import '../models/clothing.dart';
 
@@ -39,12 +40,10 @@ class DetailPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: Image.network(
-                clothing.imageUrl,
+              child: ClothingImage(
+                clothing: clothing,
                 height: 250,
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) =>
-                    const Icon(Icons.image_not_supported, size: 100),
               ),
             ),
             const SizedBox(height: 16),

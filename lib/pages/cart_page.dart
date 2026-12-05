@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../widgets/clothing_image.dart';
 
 import '../models/clothing.dart';
 
@@ -47,14 +48,12 @@ class CartPage extends StatelessWidget {
                       itemBuilder: (context, i) {
                         final c = items[i];
                         return ListTile(
-                          leading: SizedBox(
+                         leading: SizedBox(
                             width: 60,
                             height: 60,
-                            child: Image.network(
-                              c.imageUrl,
+                            child: ClothingImage(
+                              clothing: c,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
-                                  const Icon(Icons.image_not_supported),
                             ),
                           ),
                           title: Text(c.title),

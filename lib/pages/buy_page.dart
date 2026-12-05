@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-
+import '../widgets/clothing_image.dart';
 import '../models/clothing.dart';
 import 'detail_page.dart';
 
@@ -33,12 +33,7 @@ class BuyPage extends StatelessWidget {
               leading: SizedBox(
                 width: 60,
                 height: 60,
-                child: Image.network(
-                  c.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      const Icon(Icons.image_not_supported),
-                ),
+                child: ClothingImage(clothing: c, fit: BoxFit.cover),
               ),
               title: Text(c.title),
               subtitle: Text('Taille : ${c.size}'),

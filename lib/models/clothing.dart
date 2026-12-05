@@ -8,6 +8,7 @@ class Clothing {
   final String brand;
   final double price;
   final String imageUrl;
+  final String imageBase64;
 
   Clothing({
     required this.id,
@@ -16,7 +17,8 @@ class Clothing {
     required this.size,
     required this.brand,
     required this.price,
-    required this.imageUrl,
+    this.imageUrl = '',
+    this.imageBase64 = '',
   });
 
   factory Clothing.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -29,6 +31,7 @@ class Clothing {
       brand: d['brand'] ?? '',
       price: (d['price'] as num?)?.toDouble() ?? 0,
       imageUrl: d['imageUrl'] ?? '',
+      imageBase64: d['imageBase64'] ?? '',
     );
   }
 
@@ -39,5 +42,6 @@ class Clothing {
     'brand': brand,
     'price': price,
     'imageUrl': imageUrl,
+    'imageBase64': imageBase64,
   };
 }

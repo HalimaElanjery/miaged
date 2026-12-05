@@ -2,10 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'add_clothing_page.dart';
 import 'login_page.dart';
 
 class ProfilePage extends StatefulWidget {
   final String login;
+
   const ProfilePage({super.key, required this.login});
 
   @override
@@ -18,6 +20,7 @@ class _ProfilePageState extends State<ProfilePage> {
   final _addressCtrl = TextEditingController();
   final _postalCtrl = TextEditingController();
   final _cityCtrl = TextEditingController();
+
   bool _loading = true;
 
   DocumentReference<Map<String, dynamic>> get _doc =>
@@ -42,6 +45,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _load() async {
     try {
       final data = (await _doc.get()).data() ?? {};
+
       _passwordCtrl.text = data['password'] ?? '';
       _birthdayCtrl.text = data['birthday'] ?? '';
       _addressCtrl.text = data['address'] ?? '';
@@ -50,7 +54,10 @@ class _ProfilePageState extends State<ProfilePage> {
     } catch (e) {
       debugPrint('Erreur chargement profil : $e');
     }
-    if (mounted) setState(() => _loading = false);
+
+    if (mounted) {
+      setState(() => _loading = false);
+    }
   }
 
   Future<void> _pickBirthday() async {
@@ -60,9 +67,11 @@ class _ProfilePageState extends State<ProfilePage> {
       firstDate: DateTime(1920),
       lastDate: DateTime.now(),
     );
+
     if (date != null) {
       final d = date.day.toString().padLeft(2, '0');
       final m = date.month.toString().padLeft(2, '0');
+
       _birthdayCtrl.text = '$d/$m/${date.year}';
     }
   }
@@ -76,7 +85,9 @@ class _ProfilePageState extends State<ProfilePage> {
         'postalCode': _postalCtrl.text,
         'city': _cityCtrl.text,
       });
+
       if (!mounted) return;
+
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Profil enregistré')));
     } catch (e) {
@@ -92,11 +103,19 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  void _addClothing() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AddClothingPage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -106,34 +125,53 @@ class _ProfilePageState extends State<ProfilePage> {
             readOnly: true,
             decoration: const InputDecoration(labelText: 'Login'),
           ),
+
           TextField(
             controller: _passwordCtrl,
             obscureText: true,
             decoration: const InputDecoration(labelText: 'Password'),
           ),
+
           TextField(
             controller: _birthdayCtrl,
             readOnly: true,
             onTap: _pickBirthday,
             decoration: const InputDecoration(labelText: 'Anniversaire'),
           ),
+
           TextField(
             controller: _addressCtrl,
             decoration: const InputDecoration(labelText: 'Adresse'),
           ),
+
           TextField(
             controller: _postalCtrl,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: const InputDecoration(labelText: 'Code Postal'),
           ),
+
           TextField(
             controller: _cityCtrl,
             decoration: const InputDecoration(labelText: 'Ville'),
           ),
+
           const SizedBox(height: 24),
-          ElevatedButton(onPressed: _save, child: const Text('Valider')),
+
+          // Bouton Ajouter un vêtement
+          ElevatedButton(
+            onPressed: _addClothing,
+            child: const Text('Ajouter un vêtement'),
+          ),
+
           const SizedBox(height: 12),
+
+          // Bouton Valider
+          ElevatedButton(onPressed: _save, child: const Text('Valider')),
+
+          const SizedBox(height: 12),
+
+          // Bouton Déconnexion
           ElevatedButton(
             onPressed: _logout,
             style: ElevatedButton.styleFrom(
