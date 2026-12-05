@@ -4,9 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-// La clé n'est pas dans le code (sécurité).
-// Lancer avec : flutter run -d chrome --dart-define=GEMINI_KEY=VOTRE_CLE
-const String geminiApiKey = String.fromEnvironment('GEMINI_KEY');
+// Remplace par ta nouvelle clé API Gemini
+const String geminiApiKey = 'AQ.Ab8RN6JNehTJr2o-jLqIFL0OflwY9QW80hzLbOpdk4MAeffU9Q';
 
 const List<String> categories = [
   'Pantalon',
@@ -22,7 +21,7 @@ const List<String> categories = [
 Future<String> detectCategory(Uint8List bytes, String mimeType) async {
   // Vérification de la clé API
   if (geminiApiKey.isEmpty) {
-    debugPrint('IA : la clé Gemini n\'a pas été renseignée (--dart-define)');
+    debugPrint('IA : la clé Gemini n\'a pas été renseignée');
     return 'Autre';
   }
 
@@ -57,7 +56,9 @@ Future<String> detectCategory(Uint8List bytes, String mimeType) async {
       }),
     );
 
+    // Affichage des informations de réponse
     debugPrint('IA statut : ${res.statusCode}');
+    debugPrint('IA réponse : ${res.body}');
 
     // Vérification du statut HTTP
     if (res.statusCode != 200) {
