@@ -123,13 +123,13 @@ class _ProfilePageState extends State<ProfilePage> {
     return SingleChildScrollView(
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: const BoxConstraints(maxWidth: 680),
           child: Column(
             children: [
               Container(
                 width: double.infinity,
                 color: kSoft,
-                padding: const EdgeInsets.symmetric(vertical: 28),
+                padding: const EdgeInsets.symmetric(vertical: 36),
                 child: Column(
                   children: [
                     CircleAvatar(
@@ -230,7 +230,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: _saving ? null : _save,
-                        child: const Text('VALIDER'),
+                        child: const Text('Valider'),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -244,7 +244,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
                         ),
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text('AJOUTER UN VÊTEMENT'),
+                        label: const Text('Ajouter un vêtement'),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -257,7 +257,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           minimumSize: const Size.fromHeight(48),
                         ),
                         child: const Text(
-                          'SE DÉCONNECTER',
+                          'Se déconnecter',
                           style: TextStyle(
                             letterSpacing: 2,
                             fontWeight: FontWeight.w600,

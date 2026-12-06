@@ -66,27 +66,24 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('MIAGED')),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(32),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+    final isWide = MediaQuery.sizeOf(context).width >= 800;
+    final form = Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+                const Text('MIAGED / STUDIO', style: TextStyle(fontSize: 11, color: kGrey, letterSpacing: 2)),
+                const SizedBox(height: 42),
                 const Text(
-                  'IDENTIFIEZ-VOUS',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 3,
-                  ),
+                  'Le style, en toute simplicité.',
+                  style: TextStyle(fontSize: 30, height: 1.15, fontWeight: FontWeight.w600, letterSpacing: -1),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Connectez-vous pour accéder à la boutique.',
+                  'Connectez-vous pour découvrir la collection.',
                   style: TextStyle(color: kGrey, fontSize: 13),
                 ),
                 const SizedBox(height: 36),
@@ -123,13 +120,26 @@ class _LoginPageState extends State<LoginPage> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text('SE CONNECTER'),
+                      : const Text('Se connecter'),
                 ),
               ],
-            ),
           ),
         ),
       ),
+    );
+    return Scaffold(
+      appBar: isWide ? null : AppBar(title: const Text('MIAGED')),
+      body: isWide
+          ? Row(children: [
+              Expanded(child: Stack(fit: StackFit.expand, children: [
+                Image.network('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=85', fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(color: kSoft)),
+                Container(color: Colors.black.withValues(alpha: .25)),
+                const Positioned(left: 48, bottom: 52, child: Text('NOUVELLE SAISON\nLIGNES ESSENTIELLES', style: TextStyle(color: Colors.white, fontSize: 25, height: 1.4, letterSpacing: 2, fontWeight: FontWeight.w600))),
+              ])),
+              Expanded(child: form),
+            ])
+          : form,
     );
   }
 }

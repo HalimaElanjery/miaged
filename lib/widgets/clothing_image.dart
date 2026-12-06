@@ -11,6 +11,7 @@ class ClothingImage extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit fit;
+  final Alignment alignment;
 
   const ClothingImage({
     super.key,
@@ -18,6 +19,7 @@ class ClothingImage extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
   });
 
   @override
@@ -36,6 +38,7 @@ class ClothingImage extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        alignment: alignment,
         gaplessPlayback: true,
         errorBuilder: (_, __, ___) => fallback,
       );
@@ -47,6 +50,7 @@ class ClothingImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      alignment: alignment,
       frameBuilder: (context, child, frame, sync) {
         if (sync) return child;
         return AnimatedOpacity(

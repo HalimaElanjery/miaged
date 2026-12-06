@@ -36,7 +36,7 @@ class _ShimmerBoxState extends State<ShimmerBox>
           gradient: LinearGradient(
             begin: Alignment(-1.5 + 3 * _c.value, 0),
             end: Alignment(-0.5 + 3 * _c.value, 0),
-            colors: const [kSoft, Color(0xFFE9E9E9), kSoft],
+            colors: const [kSoft, kLine, kSoft],
           ),
         ),
       ),

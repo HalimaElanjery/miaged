@@ -52,7 +52,7 @@ class FavoriteButton extends StatelessWidget {
                 fav ? Icons.favorite : Icons.favorite_border,
                 key: ValueKey(fav),
                 size: 18,
-                color: fav ? const Color(0xFFD32F2F) : kBlack,
+                color: fav ? kAccent : kBlack,
               ),
             ),
           ),

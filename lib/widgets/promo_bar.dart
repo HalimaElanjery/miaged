@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
+
 /// Bandeau noir en haut de l'accueil : les messages défilent toutes les 3 s.
 class PromoBar extends StatefulWidget {
   const PromoBar({super.key});
@@ -38,7 +40,7 @@ class _PromoBarState extends State<PromoBar> {
     return Container(
       width: double.infinity,
       height: 34,
-      color: Colors.black,
+      color: kBlack,
       alignment: Alignment.center,
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 400),

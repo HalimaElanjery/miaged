@@ -89,12 +89,19 @@ class _DetailPageState extends State<DetailPage> {
     final image = Stack(
       children: [
         Positioned.fill(
-          child: Hero(
-            tag: 'img-${c.id}',
-            child: Container(
-              color: kSoft,
-              padding: const EdgeInsets.all(24),
-              child: ClothingImage(clothing: c, fit: BoxFit.contain),
+          child: ClipRect(
+            child: Hero(
+              tag: 'img-${c.id}',
+              child: Container(
+                color: kSoft,
+                child: ClothingImage(
+                  clothing: c,
+                  width: double.infinity,
+                  height: double.infinity,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                ),
+              ),
             ),
           ),
         ),
@@ -240,7 +247,7 @@ class _DetailPageState extends State<DetailPage> {
                     onPressed: _addToCart,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _added
-                          ? const Color(0xFF2E7D32)
+                          ? kAccent
                           : kBlack,
                     ),
                     child: AnimatedSwitcher(

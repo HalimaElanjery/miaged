@@ -23,10 +23,10 @@ const _sortLabels = {
 };
 
 const _gridDelegate = SliverGridDelegateWithMaxCrossAxisExtent(
-  maxCrossAxisExtent: 300,
-  mainAxisSpacing: 18,
-  crossAxisSpacing: 12,
-  childAspectRatio: 0.58,
+  maxCrossAxisExtent: 320,
+  mainAxisSpacing: 24,
+  crossAxisSpacing: 18,
+  childAspectRatio: 0.62,
 );
 
 class BuyPage extends StatefulWidget {
@@ -38,6 +38,7 @@ class BuyPage extends StatefulWidget {
 }
 
 class _BuyPageState extends State<BuyPage> {
+  final _searchController = TextEditingController();
   String _search = '';
   String _category = 'Tous';
   _Sort _sort = _Sort.news;
@@ -50,6 +51,12 @@ class _BuyPageState extends State<BuyPage> {
           .doc(widget.login)
           .collection('favorites')
           .snapshots();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,24 +138,49 @@ class _BuyPageState extends State<BuyPage> {
                 SliverToBoxAdapter(child: _HeroCarousel(login: widget.login)),
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: TextField(
-                      onChanged: (v) => setState(() => _search = v),
-                      decoration: const InputDecoration(
-                        hintText: 'RECHERCHER UN VÊTEMENT OU UNE MARQUE',
-                        prefixIcon: Icon(Icons.search, size: 20, color: kBlack),
-                      ),
+                    padding: EdgeInsets.fromLTRB(
+                      MediaQuery.sizeOf(context).width > 900 ? 48 : 20,
+                      24,
+                      MediaQuery.sizeOf(context).width > 900 ? 48 : 20,
+                      10,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('LA SÉLECTION MIAGED', style: TextStyle(fontSize: 10, letterSpacing: 2, color: kAccent, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 6),
+                        Text('Trouvez votre essentiel', style: TextStyle(fontSize: MediaQuery.sizeOf(context).width > 700 ? 25 : 21, letterSpacing: -.5, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: _searchController,
+                          onChanged: (v) => setState(() => _search = v),
+                          decoration: InputDecoration(
+                            hintText: 'Rechercher un vêtement ou une marque',
+                            prefixIcon: const Icon(Icons.search, size: 20, color: kBlack),
+                            suffixIcon: _search.isEmpty ? null : IconButton(
+                              tooltip: 'Effacer la recherche',
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _search = '');
+                              },
+                              icon: const Icon(Icons.close, size: 18),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text('CATÉGORIES', style: TextStyle(fontSize: 10, letterSpacing: 1.7, color: kGrey, fontWeight: FontWeight.w600)),
+                      ],
                     ),
                   ),
                 ),
                 SliverToBoxAdapter(
                   child: SizedBox(
-                    height: 46,
+                    height: 48,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width > 900 ? 48 : 20),
                       itemCount: cats.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 24),
+                      separatorBuilder: (_, __) => const SizedBox(width: 10),
                       itemBuilder: (_, i) {
                         final selected = _category == cats[i];
                         return GestureDetector(
@@ -157,33 +189,24 @@ class _BuyPageState extends State<BuyPage> {
                             duration: const Duration(milliseconds: 250),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              border: Border(
-                                bottom: BorderSide(
-                                  color: selected ? kBlack : Colors.transparent,
-                                  width: 2,
-                                ),
-                              ),
+                              color: selected ? kBlack : kSoft,
+                              borderRadius: BorderRadius.circular(24),
                             ),
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Row(
                               children: [
                                 if (cats[i] == 'Favoris')
-                                  const Padding(
-                                    padding: EdgeInsets.only(right: 4),
-                                    child: Icon(
-                                      Icons.favorite,
-                                      size: 12,
-                                      color: Color(0xFFD32F2F),
-                                    ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 4),
+                                    child: Icon(Icons.favorite, size: 12, color: selected ? Colors.white : kAccent),
                                   ),
                                 Text(
                                   cats[i].toUpperCase(),
                                   style: TextStyle(
-                                    fontSize: 12,
-                                    letterSpacing: 1.5,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w400,
-                                    color: selected ? kBlack : kGrey,
+                                    fontSize: 11,
+                                    letterSpacing: 1.2,
+                                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                                    color: selected ? Colors.white : kGrey,
                                   ),
                                 ),
                               ],
@@ -194,48 +217,31 @@ class _BuyPageState extends State<BuyPage> {
                     ),
                   ),
                 ),
-                const SliverToBoxAdapter(child: Divider(height: 1)),
+                const SliverToBoxAdapter(child: SizedBox(height: 18)),
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                    padding: EdgeInsets.fromLTRB(MediaQuery.sizeOf(context).width > 900 ? 48 : 20, 8, MediaQuery.sizeOf(context).width > 900 ? 48 : 20, 0),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 250),
-                          child: Text(
-                            '${items.length} ARTICLE${items.length > 1 ? 'S' : ''}',
-                            key: ValueKey(items.length),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              letterSpacing: 1.5,
-                              color: kGrey,
-                            ),
-                          ),
-                        ),
+                        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(_category == 'Tous' ? 'À découvrir' : _category, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -.4)),
+                          const SizedBox(height: 4),
+                          Text('${items.length} ${items.length == 1 ? 'article' : 'articles'}', style: const TextStyle(fontSize: 12, color: kGrey)),
+                        ]),
                         PopupMenuButton<_Sort>(
                           onSelected: (s) => setState(() => _sort = s),
                           shape: const RoundedRectangleBorder(),
-                          itemBuilder: (_) => _Sort.values
-                              .map(
-                                (s) => PopupMenuItem(
-                                  value: s,
-                                  child: Text(_sortLabels[s]!),
-                                ),
-                              )
-                              .toList(),
-                          child: Row(
-                            children: [
-                              Text(
-                                _sortLabels[_sort]!.toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  letterSpacing: 1.5,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              const Icon(Icons.swap_vert, size: 18),
-                            ],
+                          itemBuilder: (_) => _Sort.values.map((s) => PopupMenuItem(value: s, child: Text(_sortLabels[s]!))).toList(),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(border: Border.all(color: kLine)),
+                            child: Row(children: [
+                              const Icon(Icons.swap_vert, size: 17),
+                              const SizedBox(width: 6),
+                              Text(_sortLabels[_sort]!, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
+                            ]),
                           ),
                         ),
                       ],
@@ -272,7 +278,12 @@ class _BuyPageState extends State<BuyPage> {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.fromLTRB(
+                      MediaQuery.sizeOf(context).width > 900 ? 48 : 20,
+                      18,
+                      MediaQuery.sizeOf(context).width > 900 ? 48 : 20,
+                      32,
+                    ),
                     sliver: SliverGrid(
                       gridDelegate: _gridDelegate,
                       delegate: SliverChildBuilderDelegate(
@@ -332,7 +343,8 @@ class _Slide {
   final String title;
   final String subtitle;
   final Color color;
-  const _Slide(this.kicker, this.title, this.subtitle, this.color);
+  final String image;
+  const _Slide(this.kicker, this.title, this.subtitle, this.color, this.image);
 }
 
 class _HeroCarousel extends StatefulWidget {
@@ -353,19 +365,22 @@ class _HeroCarouselState extends State<_HeroCarousel> {
       'BONJOUR, ${widget.login.toUpperCase()}',
       'NOUVELLE COLLECTION',
       'Découvrez les dernières arrivées',
-      const Color(0xFF111111),
+      kBlack,
+      'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=85',
     ),
     const _Slide(
       'LIVRAISON',
       'OFFERTE DÈS 50 €',
       'Retours gratuits sous 30 jours',
-      Color(0xFF2B2B2B),
+      kAccent,
+      'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=85',
     ),
     const _Slide(
       'VENDEZ VOS VÊTEMENTS',
       'CATÉGORIE PAR IA',
       'Ajoutez une photo depuis votre profil',
-      Color(0xFF3A2E27),
+      Color(0xFF46534A),
+      'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=85',
     ),
   ];
 
@@ -392,7 +407,7 @@ class _HeroCarouselState extends State<_HeroCarousel> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 190,
+      height: MediaQuery.sizeOf(context).width > 700 ? 360 : 270,
       child: Stack(
         children: [
           PageView.builder(
@@ -401,12 +416,17 @@ class _HeroCarouselState extends State<_HeroCarousel> {
             onPageChanged: (p) => setState(() => _page = p),
             itemBuilder: (_, i) {
               final s = _slides[i];
-              return Container(
-                color: s.color,
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                alignment: Alignment.centerLeft,
-                child: Column(
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.network(s.image, fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(color: s.color)),
+                  Container(color: Colors.black.withValues(alpha: .38)),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width > 700 ? 64 : 24),
+                      child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -421,11 +441,11 @@ class _HeroCarouselState extends State<_HeroCarousel> {
                     const SizedBox(height: 8),
                     Text(
                       s.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
-                        fontSize: 22,
+                        fontSize: MediaQuery.sizeOf(context).width > 700 ? 38 : 25,
                         fontWeight: FontWeight.w600,
-                        letterSpacing: 3,
+                        letterSpacing: 2,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -438,6 +458,9 @@ class _HeroCarouselState extends State<_HeroCarousel> {
                     ),
                   ],
                 ),
+                    ),
+                  ),
+                ],
               );
             },
           ),

@@ -9,11 +9,13 @@ class ProductTile extends StatefulWidget {
   final String login;
   final Clothing clothing;
   final VoidCallback onTap;
+  final bool containImage;
   const ProductTile({
     super.key,
     required this.login,
     required this.clothing,
     required this.onTap,
+    this.containImage = false,
   });
 
   @override
@@ -49,12 +51,12 @@ class _ProductTileState extends State<ProductTile> {
                             scale: _hover ? 1.07 : 1.0,
                             duration: const Duration(milliseconds: 350),
                             curve: Curves.easeOut,
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: ClothingImage(
-                                clothing: c,
-                                fit: BoxFit.contain,
-                              ),
+                            child: ClothingImage(
+                              clothing: c,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: widget.containImage ? BoxFit.contain : BoxFit.cover,
+                              alignment: Alignment.topCenter,
                             ),
                           ),
                         ),
@@ -97,7 +99,7 @@ class _ProductTileState extends State<ProductTile> {
                     bottom: _hover ? 0 : -40,
                     height: 36,
                     child: Container(
-                      color: Colors.black87,
+                      color: kBlack.withValues(alpha: .94),
                       alignment: Alignment.center,
                       child: const Text(
                         'VOIR LE DÉTAIL',
@@ -112,7 +114,7 @@ class _ProductTileState extends State<ProductTile> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               c.brand.toUpperCase(),
               maxLines: 1,
@@ -128,7 +130,7 @@ class _ProductTileState extends State<ProductTile> {
               c.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 4),
             Row(
