@@ -9,12 +9,17 @@ class ProductTile extends StatefulWidget {
   final String login;
   final Clothing clothing;
   final VoidCallback onTap;
+  final bool isNew;
+  final String? hoverImageUrl;
   final bool containImage;
+
   const ProductTile({
     super.key,
     required this.login,
     required this.clothing,
     required this.onTap,
+    this.isNew = false,
+    this.hoverImageUrl,
     this.containImage = false,
   });
 
@@ -27,7 +32,8 @@ class _ProductTileState extends State<ProductTile> {
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.clothing;
+    final item = widget.clothing;
+
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
@@ -38,118 +44,147 @@ class _ProductTileState extends State<ProductTile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Hero(
-                      tag: 'img-${c.id}',
-                      child: ClipRect(
-                        child: Container(
-                          color: kSoft,
-                          child: AnimatedScale(
-                            scale: _hover ? 1.07 : 1.0,
-                            duration: const Duration(milliseconds: 350),
-                            curve: Curves.easeOut,
-                            child: ClothingImage(
-                              clothing: c,
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: widget.containImage ? BoxFit.contain : BoxFit.cover,
-                              alignment: Alignment.topCenter,
+            AspectRatio(
+              aspectRatio: 3 / 4,
+              child: Hero(
+                tag: 'img-${item.id}',
+                child: ClipRect(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AnimatedScale(
+                        scale: _hover ? 1.035 : 1,
+                        duration: const Duration(milliseconds: 420),
+                        curve: Curves.easeOutCubic,
+                        child: ClothingImage(
+                          clothing: item,
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: widget.containImage ? BoxFit.contain : BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                        ),
+                      ),
+                      if (widget.hoverImageUrl?.isNotEmpty ?? false)
+                        AnimatedOpacity(
+                          opacity: _hover ? 1 : 0,
+                          duration: const Duration(milliseconds: 280),
+                          child: Image.network(
+                            widget.hoverImageUrl!,
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.cover,
+                            alignment: Alignment.topCenter,
+                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          ),
+                        ),
+                      if (widget.isNew)
+                        const Positioned(
+                          top: 12,
+                          left: 12,
+                          child: _ProductLabel(text: 'NOUVEAU', featured: true),
+                        )
+                      else if (item.category.isNotEmpty)
+                        Positioned(
+                          top: 12,
+                          left: 12,
+                          child: _ProductLabel(text: item.category.toUpperCase()),
+                        ),
+                      Positioned(
+                        top: 7,
+                        right: 7,
+                        child: FavoriteButton(
+                          login: widget.login,
+                          clothingId: item.id,
+                        ),
+                      ),
+                      AnimatedPositioned(
+                        duration: const Duration(milliseconds: 240),
+                        curve: Curves.easeOut,
+                        left: 0,
+                        right: 0,
+                        bottom: _hover ? 0 : -46,
+                        height: 42,
+                        child: Material(
+                          color: kBlack.withValues(alpha: .94),
+                          child: Center(
+                            child: Text(
+                              'Voir le détail',
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    letterSpacing: .5,
+                                  ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                  if (c.category.isNotEmpty)
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: Container(
-                        color: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 3,
-                        ),
-                        child: Text(
-                          c.category.toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 9,
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: FavoriteButton(
-                      login: widget.login,
-                      clothingId: c.id,
-                    ),
-                  ),
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOut,
-                    left: 0,
-                    right: 0,
-                    bottom: _hover ? 0 : -40,
-                    height: 36,
-                    child: Container(
-                      color: kBlack.withValues(alpha: .94),
-                      alignment: Alignment.center,
-                      child: const Text(
-                        'VOIR LE DÉTAIL',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          letterSpacing: 2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 13),
             Text(
-              c.brand.toUpperCase(),
+              item.brand.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 10,
+                fontSize: 9,
                 letterSpacing: 1.5,
+                fontWeight: FontWeight.w600,
                 color: kGrey,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 5),
             Text(
-              c.title,
+              item.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 7),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${c.price.toStringAsFixed(2)} €',
+                  '${item.price.toStringAsFixed(2)} €',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
+                    letterSpacing: .2,
                   ),
                 ),
                 Text(
-                  'Taille ${c.size}',
-                  style: const TextStyle(fontSize: 11, color: kGrey),
+                  'Taille ${item.size}',
+                  style: const TextStyle(fontSize: 10, color: kGrey),
                 ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductLabel extends StatelessWidget {
+  final String text;
+  final bool featured;
+
+  const _ProductLabel({required this.text, this.featured = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+      color: featured ? kBlack : kPaper,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 8,
+          letterSpacing: 1.25,
+          fontWeight: FontWeight.w600,
+          color: featured ? Colors.white : kBlack,
         ),
       ),
     );

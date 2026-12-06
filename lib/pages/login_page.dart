@@ -67,6 +67,16 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 800;
+    Widget loginImage() => Image.asset(
+      'assets/images/img4p.jpg',
+      width: double.infinity,
+      height: double.infinity,
+      fit: BoxFit.cover,
+      alignment: const Alignment(0, -.25),
+      cacheWidth: 1200,
+      errorBuilder: (_, __, ___) => Container(color: kSoft),
+    );
+
     final form = Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
@@ -130,16 +140,74 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       appBar: isWide ? null : AppBar(title: const Text('MIAGED')),
       body: isWide
-          ? Row(children: [
-              Expanded(child: Stack(fit: StackFit.expand, children: [
-                Image.network('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1400&q=85', fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(color: kSoft)),
-                Container(color: Colors.black.withValues(alpha: .25)),
-                const Positioned(left: 48, bottom: 52, child: Text('NOUVELLE SAISON\nLIGNES ESSENTIELLES', style: TextStyle(color: Colors.white, fontSize: 25, height: 1.4, letterSpacing: 2, fontWeight: FontWeight.w600))),
-              ])),
-              Expanded(child: form),
-            ])
-          : form,
+          ? Row(
+              children: [
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      loginImage(),
+                      Container(color: Colors.black.withValues(alpha: .24)),
+                      const Positioned(
+                        left: 48,
+                        bottom: 52,
+                        child: Text(
+                          'NOUVELLE SAISON\nLIGNES ESSENTIELLES',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 25,
+                            height: 1.4,
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(child: form),
+              ],
+            )
+          : Column(
+              children: [
+                SizedBox(
+                  height: 118,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      loginImage(),
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: .04),
+                              Colors.black.withValues(alpha: .42),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const Positioned(
+                        left: 20,
+                        bottom: 14,
+                        child: Text(
+                          'LIGNES ESSENTIELLES',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 9,
+                            letterSpacing: 1.8,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(child: form),
+              ],
+            ),
     );
   }
 }

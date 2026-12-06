@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// Bandeau noir en haut de l'accueil : les messages défilent toutes les 3 s.
+/// Bandeau promotionnel discret. Un seul libellé est monté à la fois.
 class PromoBar extends StatefulWidget {
   const PromoBar({super.key});
 
@@ -18,14 +18,15 @@ class _PromoBarState extends State<PromoBar> {
     'RETOURS GRATUITS SOUS 30 JOURS',
     'NOUVELLE COLLECTION DISPONIBLE',
   ];
-  int _i = 0;
+
+  int _index = 0;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (mounted) setState(() => _i = (_i + 1) % _messages.length);
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (mounted) setState(() => _index = (_index + 1) % _messages.length);
     });
   }
 
@@ -38,29 +39,33 @@ class _PromoBarState extends State<PromoBar> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
       height: 34,
+      width: double.infinity,
       color: kBlack,
       alignment: Alignment.center,
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 400),
-        transitionBuilder: (child, anim) => FadeTransition(
-          opacity: anim,
+        duration: const Duration(milliseconds: 380),
+        layoutBuilder: (currentChild, previousChildren) =>
+            currentChild ?? const SizedBox.shrink(),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
           child: SlideTransition(
             position: Tween<Offset>(
-              begin: const Offset(0, 0.6),
+              begin: const Offset(0, .3),
               end: Offset.zero,
-            ).animate(anim),
+            ).animate(animation),
             child: child,
           ),
         ),
         child: Text(
-          _messages[_i],
-          key: ValueKey(_i),
+          _messages[_index],
+          key: ValueKey(_index),
+          textAlign: TextAlign.center,
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 10.5,
-            letterSpacing: 2,
+            fontSize: 10,
+            letterSpacing: 1.7,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),

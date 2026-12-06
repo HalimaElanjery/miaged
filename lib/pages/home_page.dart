@@ -30,7 +30,20 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: AnimatedSwitcher(
           duration: const Duration(milliseconds: 250),
-          child: Text(titles[_index], key: ValueKey(_index)),
+          child: _index == 0
+              ? Text.rich(
+                  const TextSpan(
+                    children: [
+                      TextSpan(text: 'MIA'),
+                      TextSpan(
+                        text: 'GED',
+                        style: TextStyle(color: kAccent),
+                      ),
+                    ],
+                  ),
+                  key: const ValueKey('brand'),
+                )
+              : Text(titles[_index], key: ValueKey(_index)),
         ),
         automaticallyImplyLeading: false,
       ),
@@ -48,7 +61,7 @@ class _HomePageState extends State<HomePage> {
           backgroundColor: Colors.white,
           elevation: 0,
           type: BottomNavigationBarType.fixed,
-          selectedItemColor: kBlack,
+          selectedItemColor: kAccent,
           unselectedItemColor: kGrey,
           selectedFontSize: 11,
           unselectedFontSize: 11,

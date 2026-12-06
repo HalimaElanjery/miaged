@@ -62,7 +62,10 @@ class ClothingImage extends StatelessWidget {
       },
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
-        return ShimmerBox(width: width, height: height);
+        return ShimmerBox(
+          width: width != null && width!.isFinite ? width : null,
+          height: height != null && height!.isFinite ? height : null,
+        );
       },
       errorBuilder: (_, __, ___) => fallback,
     );

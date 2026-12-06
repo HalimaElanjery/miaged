@@ -84,6 +84,7 @@ class _AddClothingPageState extends State<AddClothingPage> {
         'price': double.tryParse(_priceCtrl.text) ?? 0,
         'imageUrl': '',
         'imageBase64': base64Encode(_imageBytes!),
+        'createdAt': FieldValue.serverTimestamp(),
       });
       if (!mounted) return;
       Navigator.pop(context);
