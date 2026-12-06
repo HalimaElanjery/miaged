@@ -28,10 +28,16 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(titles[_index]),
+        title: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: Text(titles[_index], key: ValueKey(_index)),
+        ),
         automaticallyImplyLeading: false,
       ),
-      body: pages[_index],
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        child: KeyedSubtree(key: ValueKey(_index), child: pages[_index]),
+      ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: kLine)),
@@ -68,7 +74,12 @@ class _HomePageState extends State<HomePage> {
                   return Badge(
                     isLabelVisible: count > 0,
                     backgroundColor: kBlack,
-                    label: Text('$count'),
+                    label: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      transitionBuilder: (child, anim) =>
+                          ScaleTransition(scale: anim, child: child),
+                      child: Text('$count', key: ValueKey(count)),
+                    ),
                     child: const Icon(Icons.shopping_bag_outlined),
                   );
                 },

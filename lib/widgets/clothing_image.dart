@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/clothing.dart';
 import '../theme.dart';
+import 'shimmer_box.dart';
 
 class ClothingImage extends StatelessWidget {
   final Clothing clothing;
@@ -46,19 +47,18 @@ class ClothingImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      frameBuilder: (context, child, frame, sync) {
+        if (sync) return child;
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: const Duration(milliseconds: 450),
+          curve: Curves.easeOut,
+          child: child,
+        );
+      },
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
-        return Container(
-          width: width,
-          height: height,
-          color: kSoft,
-          alignment: Alignment.center,
-          child: const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 1.5),
-          ),
-        );
+        return ShimmerBox(width: width, height: height);
       },
       errorBuilder: (_, __, ___) => fallback,
     );

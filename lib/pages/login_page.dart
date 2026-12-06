@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../widgets/fade_route.dart';
 
 import '../theme.dart';
 import 'home_page.dart';
@@ -50,7 +51,7 @@ class _LoginPageState extends State<LoginPage> {
         if (!mounted) return;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => HomePage(login: login)),
+          fadeRoute(HomePage(login: login)),
         );
         return;
       }

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../models/clothing.dart';
 import '../theme.dart';
 import '../widgets/clothing_image.dart';
+import '../widgets/fade_route.dart';
+import '../widgets/fade_slide_in.dart';
 import 'detail_page.dart';
 
 const double _freeShipping = 50;
@@ -44,21 +46,23 @@ class CartPage extends StatelessWidget {
 
         if (items.isEmpty) {
           return const Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.shopping_bag_outlined, size: 44, color: kGrey),
-                SizedBox(height: 14),
-                Text(
-                  'VOTRE PANIER EST VIDE',
-                  style: TextStyle(letterSpacing: 2, color: kGrey),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'Ajoutez des articles depuis l\'onglet Acheter.',
-                  style: TextStyle(fontSize: 12, color: kGrey),
-                ),
-              ],
+            child: FadeSlideIn(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.shopping_bag_outlined, size: 44, color: kGrey),
+                  SizedBox(height: 14),
+                  Text(
+                    'VOTRE PANIER EST VIDE',
+                    style: TextStyle(letterSpacing: 2, color: kGrey),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Ajoutez des articles depuis l\'onglet Acheter.',
+                    style: TextStyle(fontSize: 12, color: kGrey),
+                  ),
+                ],
+              ),
             ),
           );
         }
@@ -77,15 +81,20 @@ class CartPage extends StatelessWidget {
                   Text(
                     remaining > 0
                         ? 'Plus que ${remaining.toStringAsFixed(2)} € pour la livraison offerte'
-                        : 'Livraison offerte',
+                        : 'Livraison offerte !',
                     style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 8),
-                  LinearProgressIndicator(
-                    value: (total / _freeShipping).clamp(0.0, 1.0),
-                    minHeight: 3,
-                    color: kBlack,
-                    backgroundColor: kLine,
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(end: (total / _freeShipping).clamp(0.0, 1.0)),
+                    duration: const Duration(milliseconds: 500),
+                    curve: Curves.easeOut,
+                    builder: (_, v, __) => LinearProgressIndicator(
+                      value: v,
+                      minHeight: 3,
+                      color: kBlack,
+                      backgroundColor: kLine,
+                    ),
                   ),
                 ],
               ),
@@ -97,72 +106,74 @@ class CartPage extends StatelessWidget {
                 separatorBuilder: (_, __) => const Divider(height: 1),
                 itemBuilder: (context, i) {
                   final c = items[i];
-                  return InkWell(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => DetailPage(login: login, clothing: c),
+                  return FadeSlideIn(
+                    key: ValueKey(c.id),
+                    index: i,
+                    child: InkWell(
+                      onTap: () => Navigator.push(
+                        context,
+                        fadeRoute(DetailPage(login: login, clothing: c)),
                       ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 80,
-                            height: 100,
-                            color: kSoft,
-                            padding: const EdgeInsets.all(6),
-                            child: ClothingImage(
-                              clothing: c,
-                              fit: BoxFit.contain,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 80,
+                              height: 100,
+                              color: kSoft,
+                              padding: const EdgeInsets.all(6),
+                              child: ClothingImage(
+                                clothing: c,
+                                fit: BoxFit.contain,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  c.brand.toUpperCase(),
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    letterSpacing: 1.5,
-                                    color: kGrey,
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    c.brand.toUpperCase(),
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      letterSpacing: 1.5,
+                                      color: kGrey,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  c.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    c.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  'Taille ${c.size}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: kGrey,
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'Taille ${c.size}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: kGrey,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  '${c.price.toStringAsFixed(2)} €',
-                                  style: const TextStyle(fontSize: 14),
-                                ),
-                              ],
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    '${c.price.toStringAsFixed(2)} €',
+                                    style: const TextStyle(fontSize: 14),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          IconButton(
-                            tooltip: 'Retirer',
-                            icon: const Icon(Icons.close, size: 20),
-                            onPressed: () => _remove(c.id),
-                          ),
-                        ],
+                            IconButton(
+                              tooltip: 'Retirer',
+                              icon: const Icon(Icons.close, size: 20),
+                              onPressed: () => _remove(c.id),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -207,11 +218,16 @@ class CartPage extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      Text(
-                        '${total.toStringAsFixed(2)} €',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(end: total),
+                        duration: const Duration(milliseconds: 500),
+                        curve: Curves.easeOut,
+                        builder: (_, v, __) => Text(
+                          '${v.toStringAsFixed(2)} €',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
