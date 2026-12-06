@@ -8,7 +8,9 @@ import '../theme.dart';
 import '../widgets/fade_route.dart';
 import '../widgets/fade_slide_in.dart';
 import '../widgets/product_tile.dart';
+import '../widgets/promo_bar.dart';
 import '../widgets/shimmer_box.dart';
+import '../widgets/site_footer.dart';
 import 'detail_page.dart';
 
 enum _Sort { news, priceAsc, priceDesc, name }
@@ -62,10 +64,13 @@ class _BuyPageState extends State<BuyPage> {
             if (snapshot.hasError) {
               return Center(child: Text('Erreur : ${snapshot.error}'));
             }
+
+            // Chargement : squelettes qui brillent
             if (!snapshot.hasData) {
               return CustomScrollView(
                 physics: const NeverScrollableScrollPhysics(),
                 slivers: [
+                  const SliverToBoxAdapter(child: PromoBar()),
                   SliverToBoxAdapter(child: _HeroCarousel(login: widget.login)),
                   SliverPadding(
                     padding: const EdgeInsets.all(12),
@@ -106,19 +111,23 @@ class _BuyPageState extends State<BuyPage> {
             switch (_sort) {
               case _Sort.priceAsc:
                 items.sort((a, b) => a.price.compareTo(b.price));
+                break;
               case _Sort.priceDesc:
                 items.sort((a, b) => b.price.compareTo(a.price));
+                break;
               case _Sort.name:
                 items.sort(
                   (a, b) =>
                       a.title.toLowerCase().compareTo(b.title.toLowerCase()),
                 );
+                break;
               case _Sort.news:
                 break;
             }
 
             return CustomScrollView(
               slivers: [
+                const SliverToBoxAdapter(child: PromoBar()),
                 SliverToBoxAdapter(child: _HeroCarousel(login: widget.login)),
                 SliverToBoxAdapter(
                   child: Padding(
@@ -234,9 +243,9 @@ class _BuyPageState extends State<BuyPage> {
                   ),
                 ),
                 if (items.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 60),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -288,6 +297,7 @@ class _BuyPageState extends State<BuyPage> {
                       ),
                     ),
                   ),
+                const SliverToBoxAdapter(child: SiteFooter()),
               ],
             );
           },

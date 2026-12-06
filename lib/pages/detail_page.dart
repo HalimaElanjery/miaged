@@ -10,6 +10,7 @@ import '../widgets/fade_route.dart';
 import '../widgets/fade_slide_in.dart';
 import '../widgets/favorite_button.dart';
 import '../widgets/product_tile.dart';
+import '../widgets/size_selector.dart';
 
 class DetailPage extends StatefulWidget {
   final String login;
@@ -167,6 +168,8 @@ class _DetailPageState extends State<DetailPage> {
             const Divider(height: 1),
             _row('Taille', c.size),
             const Divider(height: 1),
+            const SizedBox(height: 16),
+            SizeSelector(selected: c.size),
             const SizedBox(height: 8),
             _perk(
               Icons.local_shipping_outlined,
@@ -227,7 +230,7 @@ class _DetailPageState extends State<DetailPage> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('RETOUR'),
+                    child: const Text('Retour'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -253,11 +256,11 @@ class _DetailPageState extends State<DetailPage> {
                               children: [
                                 Icon(Icons.check, size: 18),
                                 SizedBox(width: 8),
-                                Text('AJOUTÉ'),
+                                Text('Ajouté'),
                               ],
                             )
                           : const Text(
-                              'AJOUTER AU PANIER',
+                              'Ajouter au panier',
                               key: ValueKey('add'),
                             ),
                     ),
